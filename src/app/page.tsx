@@ -7,7 +7,7 @@ import {
   Brain, Eye, Heart, FolderOpen, MessageCircle,
   CheckCircle2, ChevronDown, Phone, Lightbulb, Users,
   Target, GraduationCap, Shield, ArrowRight, Sparkles,
-  Activity, Baby, User, AlertTriangle, RefreshCw, Menu, X,
+Baby, User, AlertTriangle, RefreshCw, Menu, X,
 } from 'lucide-react'
 
 const WPP_NUM = '5521993431409'
@@ -138,6 +138,7 @@ function Navbar() {
 function HeroMedia() {
   const [reducedMotion, setReducedMotion] = useState(false)
   const [videoFailed, setVideoFailed] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -145,6 +146,20 @@ function HeroMedia() {
     const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches)
     mq.addEventListener('change', handler)
     return () => mq.removeEventListener('change', handler)
+  }, [])
+
+  // Slow-motion playback for a calmer, more deliberate feel
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    const applyRate = () => { v.playbackRate = 0.6 }
+    applyRate()
+    v.addEventListener('loadedmetadata', applyRate)
+    v.addEventListener('playing', applyRate)
+    return () => {
+      v.removeEventListener('loadedmetadata', applyRate)
+      v.removeEventListener('playing', applyRate)
+    }
   }, [])
 
   const showVideo = !reducedMotion && !videoFailed
@@ -155,7 +170,7 @@ function HeroMedia() {
         src="/hero-child.jpg"
         alt="Criança com dificuldade de aprendizagem"
         fill
-        sizes="(min-width: 1024px) 480px, 100vw"
+        sizes="(min-width: 1024px) 640px, 100vw"
         className="object-cover"
         priority
       />
@@ -164,6 +179,7 @@ function HeroMedia() {
 
   return (
     <video
+      ref={videoRef}
       className="absolute inset-0 w-full h-full object-cover"
       autoPlay
       muted
@@ -193,7 +209,7 @@ function Hero() {
       <div className="blob-drift absolute -top-24 -left-24 w-96 h-96 rounded-full bg-brand-200/25 blur-3xl" aria-hidden="true"></div>
       <div className="blob-drift-2 absolute bottom-0 right-0 w-[28rem] h-[28rem] rounded-full bg-accent-100/30 blur-3xl" aria-hidden="true"></div>
       <div className="relative z-10 max-w-6xl mx-auto px-6 py-16 lg:py-0 w-full">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div className="grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-16 items-center">
           <div>
             <div className="anim-up">
               <span className="inline-flex items-center gap-2 text-accent-700 text-sm font-semibold bg-accent-50 px-4 py-1.5 rounded-full mb-8 border border-accent-100">
@@ -226,14 +242,8 @@ function Hero() {
           </div>
           <div className="relative anim-up d5 flex justify-center mt-10 lg:mt-0">
             <div className="absolute -inset-8 bg-gradient-to-br from-brand-200/20 to-accent-100/20 rounded-[3rem] blur-3xl"></div>
-            <div className="relative rounded-2xl lg:rounded-[2rem] overflow-hidden shadow-xl border border-white/80 aspect-[3/2] w-full">
+            <div className="relative rounded-2xl lg:rounded-[2rem] overflow-hidden shadow-xl border border-white/80 aaspect-[4/5] sm:aspect-[3/2] lg:aspect-[4/5] w-full lg:max-w-none">
               <HeroMedia />
-              <div className="float-slow absolute -right-2 lg:-right-3 top-6 lg:top-10 bg-white rounded-xl lg:rounded-2xl shadow-lg px-3 lg:px-4 py-2 lg:py-3 border border-brand-100 hidden sm:flex z-10">
-                <div className="flex items-center gap-2 text-xs lg:text-sm"><Activity className="w-4 h-4 lg:w-5 lg:h-5 text-accent-600" /><span className="text-navy-800 font-semibold">Funções Executivas</span></div>
-              </div>
-              <div className="float-slower absolute -left-2 lg:-left-3 bottom-6 lg:bottom-10 bg-white rounded-xl lg:rounded-2xl shadow-lg px-3 lg:px-4 py-2 lg:py-3 border border-accent-100 hidden sm:flex z-10">
-                <div className="flex items-center gap-2 text-xs lg:text-sm"><Brain className="w-4 h-4 lg:w-5 lg:h-5 text-brand-500" /><span className="text-navy-800 font-semibold">Reabilitação Cognitiva</span></div>
-              </div>
             </div>
           </div>
         </div>
